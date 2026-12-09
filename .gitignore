@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.env*
+!.env.example
+data/
+*.db*
+*.tsbuildinfo
+coverage/
+
+# Local planning and generated assistant files
+TODO.md
+COMMUNITY_PLAN.md
+AGENTS.md
+CLAUDE.md
+next-env.d.ts
+docs/DEPENDENCIES.json

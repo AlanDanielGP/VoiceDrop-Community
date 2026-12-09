@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url = env("DATABASE_URL")
+}
+model User {
+  id String @id @default(cuid())
+  username String @unique
+  passwordHash String
+  credits Int @default(10)
+  overlayToken String @unique
+  clips Clip[] @relation("streamer")
+  submissions Clip[] @relation("sender")
+  sessions Session[]
+}
+model Session {
+  tokenHash String @id
+  userId String
+  expiresAt DateTime
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+model Clip {
+  id String @id @default(cuid())
+  streamerId String
+  senderId String
+  fileKey String @unique
+  contentType String
+  status String @default("PENDING")
+  premium Boolean @default(false)
+  createdAt DateTime @default(now())
+  streamer User @relation("streamer", fields: [streamerId], references: [id])
+  sender User @relation("sender", fields: [senderId], references: [id])
+  event OverlayEvent?
+  @@index([streamerId, status, createdAt])
+}
+model OverlayEvent {
+  id String @id @default(cuid())
+  clipId String @unique
+  status String @default("QUEUED")
+  leaseUntil DateTime?
+  createdAt DateTime @default(now())
+  clip Clip @relation(fields: [clipId], references: [id])
+}
